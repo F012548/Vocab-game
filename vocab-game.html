@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="th">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมคำศัพท์ภาษาจีน</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+    }
+
+    html, body, #app-container {
+      height: 100%;
+      width: 100%;
+    }
+
+    #app-container {
+      background: linear-gradient(135deg, #ffd4e5 0%, #d4f1f4 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow-auto;
+    }
+
+    .game-header {
+      text-align: center;
+      color: #5a4a6a;
+      margin-bottom: 20px;
+    }
+
+    .game-title {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 0 0 10px 0;
+      text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+    }
+
+    .game-instructions {
+      font-size: 16px;
+      margin: 0;
+      opacity: 0.9;
+    }
+
+    .mode-selection {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mode-btn {
+      background: #fff9e6;
+      color: #5a4a6a;
+      border: 3px solid #a8d8ea;
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+
+    .mode-btn.active {
+      background: #a8d8ea;
+      color: white;
+      border-color: #a8d8ea;
+    }
+
+    .game-controls {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .control-btn {
+      background: #ffaaa5;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(255,170,165,0.3);
+    }
+
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 10px rgba(255,170,165,0.4);
+      background: #ff9590;
+    }
+
+    .score-display {
+      background: #fff9e6;
+      color: #5a4a6a;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      border: 2px solid #a8d8ea;
+    }
+
+    .learn-mode-container {
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .flashcard {
+      background: #fff9e6;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      text-align: center;
+      margin-bottom: 20px;
+      border: 4px solid #a8d8ea;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .flashcard:hover {
+      transform: scale(1.02);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .flashcard-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .flashcard-thai {
+      font-size: 24px;
+      font-weight: bold;
+      color: #5a4a6a;
+      margin-bottom: 15px;
+    }
+
+    .flashcard-chinese {
+      font-size: 48px;
+      font-weight: bold;
+      color: #ff6b9d;
+      margin-bottom: 10px;
+    }
+
+    .flashcard-pinyin {
+      font-size: 20px;
+      color: #a8d8ea;
+      font-style: italic;
+    }
+
+    .audio-btn {
+      background: #a8d8ea;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(168,216,234,0.3);
+      margin-top: 15px;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .audio-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 12px rgba(168,216,234,0.4);
+      background: #92c9dd;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.95);
+    }
+
+    .card-audio-btn {
+      background: #a8d8ea;
+      color: white;
+      border: none;
+      padding: 8px;
+      font-size: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(168,216,234,0.3);
+      margin-top: 8px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-audio-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 8px rgba(168,216,234,0.4);
+      background: #92c9dd;
+    }
+
+    .card-audio-btn:active {
+      transform: scale(0.9);
+    }
+
+    .flashcard-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .nav-btn {
+      background: #a8d8ea;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex: 1;
+      box-shadow: 0 4px 8px rgba(168,216,234,0.3);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(168,216,234,0.4);
+      background: #92c9dd;
+    }
+
+    .nav-btn:disabled {
+      background: #ddd;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .progress-indicator {
+      text-align: center;
+      font-size: 18px;
+      color: #5a4a6a;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .game-board {
+      max-width: 700px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .question-card {
+      background: #fff9e6;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      border: 4px solid #a8d8ea;
+    }
+
+    .question-header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .question-number {
+      font-size: 16px;
+      color: #a8d8ea;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .countdown-timer {
+      font-size: 20px;
+      color: #ff6b9d;
+      font-weight: bold;
+      margin-top: 15px;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.05); }
+    }
+
+    .question-icon {
+      font-size: 60px;
+      margin-bottom: 15px;
+    }
+
+    .question-text {
+      font-size: 28px;
+      font-weight: bold;
+      color: #5a4a6a;
+      margin-bottom: 10px;
+    }
+
+    .choices-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      background: white;
+      border: 3px solid #a8d8ea;
+      border-radius: 15px;
+      padding: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #5a4a6a;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      transform: translateX(5px);
+      box-shadow: 0 5px 12px rgba(168,216,234,0.3);
+      border-color: #92c9dd;
+      background: #f0f9ff;
+    }
+
+    .choice-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .choice-letter {
+      background: #a8d8ea;
+      color: white;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .choice-content {
+      flex: 1;
+    }
+
+    .choice-chinese {
+      font-size: 22px;
+      color: #ff6b9d;
+      margin-bottom: 3px;
+    }
+
+    .choice-pinyin {
+      font-size: 14px;
+      color: #a8d8ea;
+      font-style: italic;
+    }
+
+    .choice-btn.correct {
+      background: #b4f8c8;
+      border-color: #52b788;
+      transform: scale(1.02);
+    }
+
+    .choice-btn.correct .choice-letter {
+      background: #52b788;
+    }
+
+    .choice-btn.correct .choice-chinese,
+    .choice-btn.correct .choice-pinyin {
+      color: #2d6a4f;
+    }
+
+    .choice-btn.wrong {
+      background: #ffccd5;
+      border-color: #ff8fa3;
+      animation: shake 0.5s;
+    }
+
+    .choice-btn.wrong .choice-letter {
+      background: #ff8fa3;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .completion-message {
+      background: #fff9e6;
+      color: #5a4a6a;
+      padding: 25px 50px;
+      border-radius: 20px;
+      font-size: 24px;
+      font-weight: bold;
+      margin-top: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      border: 4px solid #b4f8c8;
+      animation: celebration 0.6s ease;
+    }
+
+    @keyframes celebration {
+      0% { transform: scale(0) rotate(-180deg); }
+      50% { transform: scale(1.1) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .game-title {
+        font-size: 24px;
+      }
+      .game-instructions {
+        font-size: 14px;
+      }
+      .mode-btn {
+        font-size: 16px;
+        padding: 12px 24px;
+      }
+      .flashcard {
+        padding: 30px 20px;
+        min-height: 250px;
+      }
+      .flashcard-icon {
+        font-size: 60px;
+      }
+      .flashcard-chinese {
+        font-size: 36px;
+      }
+      .question-card {
+        padding: 20px;
+      }
+      .question-icon {
+        font-size: 50px;
+      }
+      .question-text {
+        font-size: 22px;
+      }
+      .choice-btn {
+        padding: 15px;
+        font-size: 16px;
+      }
+      .choice-chinese {
+        font-size: 18px;
+      }
+      .choice-pinyin {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="app-container">
+   <header class="game-header">
+    <h1 class="game-title" id="game-title">🎮 เกมคำศัพท์ภาษาจีน 🇨🇳</h1>
+    <p class="game-instructions" id="game-instructions">เลือกโหมดเพื่อเริ่มเรียนรู้คำศัพท์!</p>
+   </header>
+   <nav class="mode-selection"><button class="mode-btn" id="learn-mode-btn">📚 โหมดเรียนรู้</button> <button class="mode-btn active" id="match-mode-btn">🎯 โหมดจับคู่</button>
+   </nav>
+   <div class="game-controls"><button class="control-btn" id="new-game-btn">🔄 เริ่มเกมใหม่</button>
+    <div class="score-display hidden" id="score-display">
+     คะแนน: 0
+    </div>
+   </div>
+   <div class="learn-mode-container hidden" id="learn-mode-container">
+    <div class="progress-indicator" id="progress-indicator">
+     1 / 12
+    </div>
+    <div class="flashcard" id="flashcard">
+     <div class="flashcard-icon">
+      🌸
+     </div>
+     <div class="flashcard-thai">
+      ฤดูใบไม้ผลิ
+     </div>
+     <div class="flashcard-chinese">
+      春天
+     </div>
+     <div class="flashcard-pinyin">
+      chūn tiān
+     </div>
+    </div>
+    <div class="flashcard-nav"><button class="nav-btn" id="prev-btn">⬅️ ก่อนหน้า</button> <button class="nav-btn" id="next-btn">ถัดไป ➡️</button>
+    </div>
+   </div>
+   <div class="game-board" id="game-board"></div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#ffd4e5",
+      secondary_surface_color: "#fff9e6",
+      text_color: "#5a4a6a",
+      primary_action_color: "#a8d8ea",
+      secondary_action_color: "#ffaaa5",
+      font_family: "Sarabun",
+      font_size: 16,
+      game_title: "🎮 เกมคำศัพท์ภาษาจีน 🇨🇳",
+      instruction_text: "เลือกโหมดเพื่อเริ่มเรียนรู้คำศัพท์!",
+      new_game_button: "🔄 เริ่มเกมใหม่",
+      score_label: "คะแนน",
+      learn_mode_button: "📚 โหมดเรียนรู้",
+      match_mode_button: "🎯 โหมดจับคู่"
+    };
+
+    const vocabulary = [
+      { thai: "ฤดูใบไม้ผลิ", chinese: "春天", pinyin: "chūn tiān", id: 1, icon: "🌸" },
+      { thai: "ฤดูร้อน", chinese: "夏天", pinyin: "xià tiān", id: 2, icon: "☀️" },
+      { thai: "ฤดูใบไม้ร่วง", chinese: "秋天", pinyin: "qiū tiān", id: 3, icon: "🍂" },
+      { thai: "ฤดูหนาว", chinese: "冬天", pinyin: "dōng tiān", id: 4, icon: "❄️" },
+      { thai: "ฤดูฝน", chinese: "雨季", pinyin: "yǔ jì", id: 5, icon: "🌧️" },
+      { thai: "อากาศดี", chinese: "晴天", pinyin: "qíng tiān", id: 6, icon: "🌤️" },
+      { thai: "เมฆเยอะ", chinese: "多云", pinyin: "duō yún", id: 7, icon: "☁️" },
+      { thai: "ฝนตก", chinese: "下雨", pinyin: "xià yǔ", id: 8, icon: "☔" },
+      { thai: "หิมะตก", chinese: "下雪", pinyin: "xià xuě", id: 9, icon: "⛄" },
+      { thai: "ร้อน", chinese: "热", pinyin: "rè", id: 10, icon: "🥵" },
+      { thai: "หนาว", chinese: "冷", pinyin: "lěng", id: 11, icon: "🥶" },
+      { thai: "เย็นสบาย", chinese: "凉快", pinyin: "liáng kuài", id: 12, icon: "😊" }
+    ];
+
+    let currentMode = 'match';
+    let learnModeIndex = 0;
+
+    let gameState = {
+      currentQuestionIndex: 0,
+      questions: [],
+      score: 0,
+      answeredCorrectly: 0
+    };
+
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function generateQuestions() {
+      const questions = vocabulary.map(word => {
+        const wrongChoices = vocabulary
+          .filter(w => w.id !== word.id)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 2);
+        
+        const allChoices = shuffleArray([word, ...wrongChoices]);
+        
+        return {
+          ...word,
+          choices: allChoices,
+          answered: false,
+          selectedAnswer: null
+        };
+      });
+      
+      return shuffleArray(questions);
+    }
+
+    function playChineseAudio(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.8;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const learnBtn = document.getElementById('learn-mode-btn');
+      const matchBtn = document.getElementById('match-mode-btn');
+      const learnContainer = document.getElementById('learn-mode-container');
+      const gameBoard = document.getElementById('game-board');
+      const scoreDisplay = document.getElementById('score-display');
+      const newGameBtn = document.getElementById('new-game-btn');
+
+      if (mode === 'learn') {
+        learnBtn.classList.add('active');
+        matchBtn.classList.remove('active');
+        learnContainer.classList.remove('hidden');
+        gameBoard.innerHTML = '';
+        scoreDisplay.classList.add('hidden');
+        newGameBtn.classList.add('hidden');
+        learnModeIndex = 0;
+        renderFlashcard();
+      } else {
+        matchBtn.classList.add('active');
+        learnBtn.classList.remove('active');
+        learnContainer.classList.add('hidden');
+        scoreDisplay.classList.remove('hidden');
+        newGameBtn.classList.remove('hidden');
+        initializeMatchGame();
+      }
+    }
+
+    function renderFlashcard() {
+      const word = vocabulary[learnModeIndex];
+      const flashcard = document.getElementById('flashcard');
+      const progressIndicator = document.getElementById('progress-indicator');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Sarabun, Noto Sans Thai, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      flashcard.innerHTML = `
+        <div class="flashcard-icon">${word.icon}</div>
+        <div class="flashcard-thai">${word.thai}</div>
+        <div class="flashcard-chinese">${word.chinese}</div>
+        <div class="flashcard-pinyin">${word.pinyin}</div>
+        <button class="audio-btn" onclick="playChineseAudio('${word.chinese}')">🔊</button>
+      `;
+
+      flashcard.style.background = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+      flashcard.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+
+      const thaiEl = flashcard.querySelector('.flashcard-thai');
+      const chineseEl = flashcard.querySelector('.flashcard-chinese');
+      const pinyinEl = flashcard.querySelector('.flashcard-pinyin');
+
+      thaiEl.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      thaiEl.style.fontSize = `${baseSize * 1.5}px`;
+      thaiEl.style.color = config.text_color || defaultConfig.text_color;
+
+      chineseEl.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      chineseEl.style.fontSize = `${baseSize * 3}px`;
+
+      pinyinEl.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      pinyinEl.style.fontSize = `${baseSize * 1.25}px`;
+      pinyinEl.style.color = config.primary_action_color || defaultConfig.primary_action_color;
+
+      progressIndicator.textContent = `${learnModeIndex + 1} / ${vocabulary.length}`;
+      progressIndicator.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      progressIndicator.style.fontSize = `${baseSize * 1.125}px`;
+      progressIndicator.style.color = config.text_color || defaultConfig.text_color;
+
+      prevBtn.disabled = learnModeIndex === 0;
+      nextBtn.disabled = learnModeIndex === vocabulary.length - 1;
+
+      prevBtn.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      prevBtn.style.fontSize = `${baseSize}px`;
+      prevBtn.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+
+      nextBtn.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      nextBtn.style.fontSize = `${baseSize}px`;
+      nextBtn.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+
+      const audioBtn = flashcard.querySelector('.audio-btn');
+      if (audioBtn) {
+        audioBtn.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+      }
+    }
+
+    function initializeMatchGame() {
+      gameState.questions = generateQuestions();
+      gameState.currentQuestionIndex = 0;
+      gameState.score = 0;
+      gameState.answeredCorrectly = 0;
+
+      renderMatchGame();
+    }
+
+    function renderMatchGame() {
+      const gameBoard = document.getElementById('game-board');
+      const scoreDisplay = document.getElementById('score-display');
+      
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Sarabun, Noto Sans Thai, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      scoreDisplay.textContent = `${config.score_label || defaultConfig.score_label}: ${gameState.score}`;
+
+      if (gameState.currentQuestionIndex >= gameState.questions.length) {
+        showCompletion();
+        return;
+      }
+
+      const question = gameState.questions[gameState.currentQuestionIndex];
+      
+      gameBoard.innerHTML = `
+        <div class="question-card">
+          <div class="question-header">
+            <div class="question-number">ข้อที่ ${gameState.currentQuestionIndex + 1} / ${gameState.questions.length}</div>
+            <div class="countdown-timer" id="countdown-timer" style="display: none;"></div>
+            <div class="question-icon">${question.icon}</div>
+            <div class="question-text">${question.thai}</div>
+          </div>
+          <div class="choices-container" id="choices-container"></div>
+        </div>
+      `;
+
+      const questionCard = gameBoard.querySelector('.question-card');
+      questionCard.style.background = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+      questionCard.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+
+      const questionNumber = gameBoard.querySelector('.question-number');
+      questionNumber.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      questionNumber.style.fontSize = `${baseSize}px`;
+      questionNumber.style.color = config.primary_action_color || defaultConfig.primary_action_color;
+
+      const questionText = gameBoard.querySelector('.question-text');
+      questionText.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      questionText.style.fontSize = `${baseSize * 1.75}px`;
+      questionText.style.color = config.text_color || defaultConfig.text_color;
+
+      const choicesContainer = document.getElementById('choices-container');
+      const letters = ['A', 'B', 'C'];
+      
+      question.choices.forEach((choice, index) => {
+        const choiceBtn = document.createElement('button');
+        choiceBtn.className = 'choice-btn';
+        choiceBtn.innerHTML = `
+          <div class="choice-letter">${letters[index]}</div>
+          <div class="choice-content">
+            <div class="choice-chinese">${choice.chinese}</div>
+            <div class="choice-pinyin">${choice.pinyin}</div>
+          </div>
+          <button class="card-audio-btn" onclick="event.stopPropagation(); playChineseAudio('${choice.chinese}')">🔊</button>
+        `;
+        
+        choiceBtn.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        
+        const choiceLetter = choiceBtn.querySelector('.choice-letter');
+        choiceLetter.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+
+        const choiceChinese = choiceBtn.querySelector('.choice-chinese');
+        choiceChinese.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        choiceChinese.style.fontSize = `${baseSize * 1.375}px`;
+
+        const choicePinyin = choiceBtn.querySelector('.choice-pinyin');
+        choicePinyin.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        choicePinyin.style.fontSize = `${baseSize * 0.875}px`;
+        choicePinyin.style.color = config.primary_action_color || defaultConfig.primary_action_color;
+
+        const audioBtn = choiceBtn.querySelector('.card-audio-btn');
+        audioBtn.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+
+        choiceBtn.addEventListener('click', () => handleChoiceClick(choice, choiceBtn));
+        choicesContainer.appendChild(choiceBtn);
+      });
+    }
+
+    function handleChoiceClick(choice, choiceBtn) {
+      const question = gameState.questions[gameState.currentQuestionIndex];
+      
+      if (question.answered) {
+        return;
+      }
+
+      question.answered = true;
+      question.selectedAnswer = choice.id;
+
+      const allChoiceBtns = document.querySelectorAll('.choice-btn');
+      allChoiceBtns.forEach(btn => btn.disabled = true);
+
+      const isCorrect = choice.id === question.id;
+
+      if (isCorrect) {
+        choiceBtn.classList.add('correct');
+        gameState.score += 10;
+        gameState.answeredCorrectly++;
+      } else {
+        choiceBtn.classList.add('wrong');
+        
+        allChoiceBtns.forEach(btn => {
+          const chinese = btn.querySelector('.choice-chinese').textContent;
+          if (chinese === question.chinese) {
+            btn.classList.add('correct');
+          }
+        });
+      }
+
+      const scoreDisplay = document.getElementById('score-display');
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      scoreDisplay.textContent = `${config.score_label || defaultConfig.score_label}: ${gameState.score}`;
+
+      const countdownTimer = document.getElementById('countdown-timer');
+      if (countdownTimer) {
+        countdownTimer.style.display = 'block';
+        countdownTimer.style.fontFamily = `${config.font_family || defaultConfig.font_family}, Sarabun, Noto Sans Thai, sans-serif`;
+        countdownTimer.style.fontSize = `${(config.font_size || defaultConfig.font_size) * 1.25}px`;
+        
+        let timeLeft = 3;
+        countdownTimer.textContent = `ข้อถัดไปใน ${timeLeft} วินาที...`;
+        
+        const countdownInterval = setInterval(() => {
+          timeLeft--;
+          if (timeLeft > 0) {
+            countdownTimer.textContent = `ข้อถัดไปใน ${timeLeft} วินาที...`;
+          } else {
+            clearInterval(countdownInterval);
+            handleNextQuestion();
+          }
+        }, 1000);
+      } else {
+        setTimeout(() => {
+          handleNextQuestion();
+        }, 3000);
+      }
+    }
+
+    function handleNextQuestion() {
+      gameState.currentQuestionIndex++;
+      renderMatchGame();
+    }
+
+    function showCompletion() {
+      const gameBoard = document.getElementById('game-board');
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Sarabun, Noto Sans Thai, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      gameBoard.innerHTML = `
+        <div class="completion-message">
+          🎉 ยินดีด้วย! ทำแบบทดสอบเสร็จแล้ว! 🎉<br>
+          ตอบถูก ${gameState.answeredCorrectly} / ${gameState.questions.length} ข้อ<br>
+          คะแนนรวม: ${gameState.score} คะแนน
+        </div>
+      `;
+
+      const completionMessage = gameBoard.querySelector('.completion-message');
+      completionMessage.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      completionMessage.style.fontSize = `${baseSize * 1.5}px`;
+      completionMessage.style.background = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+      completionMessage.style.color = config.text_color || defaultConfig.text_color;
+    }
+
+    async function onConfigChange(config) {
+      const appContainer = document.getElementById('app-container');
+      const gameTitle = document.getElementById('game-title');
+      const gameInstructions = document.getElementById('game-instructions');
+      const learnBtn = document.getElementById('learn-mode-btn');
+      const matchBtn = document.getElementById('match-mode-btn');
+      const newGameBtn = document.getElementById('new-game-btn');
+      const scoreDisplay = document.getElementById('score-display');
+
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Sarabun, Noto Sans Thai, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      appContainer.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, ${config.primary_action_color || defaultConfig.primary_action_color} 100%)`;
+
+      gameTitle.textContent = config.game_title || defaultConfig.game_title;
+      gameTitle.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      gameTitle.style.fontSize = `${baseSize * 2}px`;
+      gameTitle.style.color = config.text_color || defaultConfig.text_color;
+
+      gameInstructions.textContent = config.instruction_text || defaultConfig.instruction_text;
+      gameInstructions.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      gameInstructions.style.fontSize = `${baseSize}px`;
+      gameInstructions.style.color = config.text_color || defaultConfig.text_color;
+
+      learnBtn.textContent = config.learn_mode_button || defaultConfig.learn_mode_button;
+      learnBtn.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      learnBtn.style.fontSize = `${baseSize * 1.125}px`;
+      learnBtn.style.background = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+      learnBtn.style.color = config.text_color || defaultConfig.text_color;
+      learnBtn.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+
+      matchBtn.textContent = config.match_mode_button || defaultConfig.match_mode_button;
+      matchBtn.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      matchBtn.style.fontSize = `${baseSize * 1.125}px`;
+      matchBtn.style.background = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+      matchBtn.style.color = config.text_color || defaultConfig.text_color;
+      matchBtn.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+
+      if (learnBtn.classList.contains('active')) {
+        learnBtn.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+        learnBtn.style.color = 'white';
+      }
+      if (matchBtn.classList.contains('active')) {
+        matchBtn.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+        matchBtn.style.color = 'white';
+      }
+
+      newGameBtn.textContent = config.new_game_button || defaultConfig.new_game_button;
+      newGameBtn.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      newGameBtn.style.fontSize = `${baseSize}px`;
+      newGameBtn.style.background = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      scoreDisplay.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      scoreDisplay.style.fontSize = `${baseSize * 1.125}px`;
+      scoreDisplay.style.background = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+      scoreDisplay.style.color = config.text_color || defaultConfig.text_color;
+      scoreDisplay.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+      scoreDisplay.textContent = `${config.score_label || defaultConfig.score_label}: ${gameState.score}`;
+
+      if (currentMode === 'learn') {
+        renderFlashcard();
+      } else {
+        renderMatchGame();
+      }
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_surface_color || defaultConfig.secondary_surface_color,
+              set: (value) => {
+                config.secondary_surface_color = value;
+                window.elementSdk.setConfig({ secondary_surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["instruction_text", config.instruction_text || defaultConfig.instruction_text],
+          ["learn_mode_button", config.learn_mode_button || defaultConfig.learn_mode_button],
+          ["match_mode_button", config.match_mode_button || defaultConfig.match_mode_button],
+          ["new_game_button", config.new_game_button || defaultConfig.new_game_button],
+          ["score_label", config.score_label || defaultConfig.score_label]
+        ])
+      });
+    }
+
+    document.getElementById('learn-mode-btn').addEventListener('click', () => switchMode('learn'));
+    document.getElementById('match-mode-btn').addEventListener('click', () => switchMode('match'));
+    document.getElementById('new-game-btn').addEventListener('click', () => {
+      if (currentMode === 'learn') {
+        learnModeIndex = 0;
+        renderFlashcard();
+      } else {
+        initializeMatchGame();
+      }
+    });
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      if (learnModeIndex > 0) {
+        learnModeIndex--;
+        renderFlashcard();
+      }
+    });
+    document.getElementById('next-btn').addEventListener('click', () => {
+      if (learnModeIndex < vocabulary.length - 1) {
+        learnModeIndex++;
+        renderFlashcard();
+      }
+    });
+
+    switchMode('match');
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9aace6d40132d026',t:'MTc2NTIwMzYwOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
